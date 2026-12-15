@@ -1,0 +1,159 @@
+<rdf:RDF xmlns:foaf="http://xmlns.com/foaf/0.1/" 
+		xmlns:owl="http://www.w3.org/2002/07/owl#" 
+		xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#" 
+		xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" 
+		xmlns:dcat="http://www.w3.org/ns/dcat#" 
+		xmlns:dct="http://purl.org/dc/terms/" 
+		xmlns:time="http://www.w3.org/2006/time#" 
+		xmlns:xsd="http://www.w3.org/2001/XMLSchema#" 
+		xmlns:dcatap="http://data.europa.eu/r5r/" 
+		xmlns:skos="http://www.w3.org/2004/02/skos/core#" 
+		xmlns:vcard="http://www.w3.org/2006/vcard/ns#">
+		
+	<dcat:Catalog rdf:about="http://dcat-ap-es.ejemplo.org/catalogo">
+		<dct:title xml:lang="es">Catálogo de datos abiertos</dct:title>
+		<dct:description xml:lang="es">Catálogo nacional de datos abiertos</dct:description>
+		<dct:language rdf:resource="http://publications.europa.eu/resource/authority/language/SPA"/>
+		<foaf:homepage rdf:resource="http://dcat-ap-es.ejemplo.org"/>
+		<dcat:themeTaxonomy rdf:resource="http://datos.gob.es/kos/sector-publico/sector"/>
+		<dct:issued rdf:datatype="http://www.w3.org/2001/XMLSchema#date">2025-01-01</dct:issued>
+		<dct:modified rdf:datatype="http://www.w3.org/2001/XMLSchema#date">2025-01-02</dct:modified>
+		<dct:publisher rdf:resource="http://datos.gob.es/recurso/sector-publico/org/Organismo/E0DAT0001"/>
+		<dct:license rdf:resource="http://publications.europa.eu/resource/authority/licence/CC_BY_4_0"/>
+		<dct:spatial rdf:resource="http://datos.gob.es/recurso/sector-publico/territorio/Pais/España"/>
+		<dcat:dataset>
+			<dcat:Dataset rdf:about="http://dcat-ap-es.ejemplo.org/dataset/dataset-HVD-ejemplo1">
+				<dcatap:applicableLegislation rdf:resource="http://data.europa.eu/eli/reg_impl/2023/138/oj"/>
+				<dct:title xml:lang="es">Dataset HVD de ejemplo1</dct:title>
+				<dct:description xml:lang="es">Descripción del dataset HVD de ejemplo1</dct:description>
+				<dct:title xml:lang="en">Sample HVD dataset1</dct:title>
+				<dct:description xml:lang="en">Description of the example HVD dataset1</dct:description>
+				<dcatap:hvdCategory rdf:resource="http://data.europa.eu/bna/c_be47b010"/>
+				<dct:license rdf:resource="http://publications.europa.eu/resource/authority/licence/CC_BY_4_0"/>
+				
+				<dct:issued rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2021-02-22T00:00:00Z</dct:issued>
+				<dct:modified rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2026-03-25T13:35:40.911977Z</dct:modified>
+				<dcat:theme rdf:resource="http://datos.gob.es/kos/sector-publico/sector/transporte"/>
+				<dcat:keyword xml:lang="es">Alto Valor</dcat:keyword>
+				<dct:spatial rdf:resource="http://datos.gob.es/recurso/sector-publico/territorio/Pais/España"/>
+				<dct:language rdf:resource="http://publications.europa.eu/resource/authority/language/SPA"/>
+				<dct:publisher rdf:resource="http://datos.gob.es/recurso/sector-publico/org/Organismo/E0DAT0001"/>
+				<dct:accessRights rdf:resource="http://publications.europa.eu/resource/authority/access-right/PUBLIC"/>
+				<dcat:contactPoint>
+					<vcard:Organization rdf:about="http://dcat-ap-es.ejemplo.org/contact">
+						<vcard:organization-name xml:lang="es">Organismo</vcard:organization-name>
+						<vcard:fn xml:lang="es">Oficina del dato</vcard:fn>
+						<vcard:hasURL rdf:resource="http://dcat-ap-es.ejemplo.org/"/>
+						<vcard:hasUID rdf:resource="http://datos.gob.es/recurso/sector-publico/org/Organismo/E0DAT0001"/>
+						<vcard:hasEmail rdf:resource="mailto:info-contacto@dcat-ap-es.ejemplo.org"/>
+						<vcard:hasTelephone rdf:resource="tel:.+3491222222"/>
+					</vcard:Organization>
+				</dcat:contactPoint>
+				<dct:temporal>
+					<dct:PeriodOfTime>
+						<dcat:startDate rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2016-01-01T00:00:00Z</dcat:startDate>
+						<dcat:endDate rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2025-11-01T00:00:00Z</dcat:endDate>
+					</dct:PeriodOfTime>
+				</dct:temporal>
+				<dcat:distribution>
+					<dcat:Distribution rdf:about="http://dcat-ap-es.ejemplo.org/distribucion/distribucion-HVD-ejemplo1">
+						<dcatap:applicableLegislation rdf:resource="http://data.europa.eu/eli/reg_impl/2023/138/oj"/>
+						<dcat:accessURL rdf:resource="http://dcat-ap-es.ejemplo.org/files/distribucion-ejemplo"/>
+						<dcat:downloadURL rdf:resource="http://dcat-ap-es.ejemplo.org/files/distribucion-ejemplo/download"/>
+						<dct:license rdf:resource="http://publications.europa.eu/resource/authority/licence/CC_BY_4_0"/>
+						
+						<dct:title xml:lang="es">Distribución de ejemplo1</dct:title>
+						<dct:description xml:lang="es">Distribución de ejemplo1</dct:description>
+						<dct:format rdf:resource="http://publications.europa.eu/resource/authority/file-type/JSON"/>
+						<dcat:mediaType rdf:resource="https://www.iana.org/assignments/media-types/application/json"/>
+						<dcat:byteSize rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">179</dcat:byteSize>
+						<dct:issued rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2021-02-22T14:11:38.433866Z</dct:issued>
+						<dct:modified rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2023-08-10T07:59:20.858201Z</dct:modified>
+						<dcatap:availability rdf:resource="http://publications.europa.eu/resource/authority/planned-availability/STABLE"/>
+					</dcat:Distribution>
+				</dcat:distribution>
+			</dcat:Dataset>
+		</dcat:dataset>
+		
+		<dcat:dataset>
+			<dcat:Dataset rdf:about="http://dcat-ap-es.ejemplo.org/dataset/dataset-HVD-ejemplo2">
+				<dcatap:applicableLegislation rdf:resource="http://data.europa.eu/eli/reg_impl/2023/138/oj"/>
+				<dcatap:hvdCategory rdf:resource="http://data.europa.eu/bna/c_be47b010"/>
+				<dct:title xml:lang="es">Dataset HVD de ejemplo2</dct:title>
+				<dct:description xml:lang="es">Descripción del dataset HVD de ejemplo2</dct:description>
+				<dct:title xml:lang="en">Sample HVD dataset2</dct:title>
+				<dct:description xml:lang="en">Description of the example HVD dataset2</dct:description>
+				<dct:license rdf:resource="http://publications.europa.eu/resource/authority/licence/CC_BY_4_0"/>
+				
+				<dct:issued rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2022-02-22T00:00:00Z</dct:issued>
+				<dct:modified rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2025-03-25T13:35:40.911977Z</dct:modified>
+				<dcat:theme rdf:resource="http://datos.gob.es/kos/sector-publico/sector/transporte"/>
+				<dcat:keyword xml:lang="es">Alto Valor</dcat:keyword>
+				<dct:spatial rdf:resource="http://datos.gob.es/recurso/sector-publico/territorio/Pais/España"/>
+				<dct:language rdf:resource="http://publications.europa.eu/resource/authority/language/SPA"/>
+				<dct:publisher rdf:resource="http://datos.gob.es/recurso/sector-publico/org/Organismo/E0DAT0001"/>
+				<dcat:contactPoint rdf:resource="http://dcat-ap-es.ejemplo.org/contact"/>
+				<dct:temporal>
+					<dct:PeriodOfTime>
+						<dcat:startDate rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2017-01-01T00:00:00Z</dcat:startDate>
+						<dcat:endDate rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2024-11-01T00:00:00Z</dcat:endDate>
+					</dct:PeriodOfTime>
+				</dct:temporal>
+				<dcat:distribution>
+					<dcat:Distribution rdf:about="http://dcat-ap-es.ejemplo.org/distribucion/distribucion-HVD-ejemplo2">
+						<dcatap:applicableLegislation rdf:resource="http://data.europa.eu/eli/reg_impl/2023/138/oj"/>
+						<dcat:accessURL rdf:resource="http://dcat-ap-es.ejemplo.org/files/distribucion-ejemplo"/>
+						<dcat:downloadURL rdf:resource="http://dcat-ap-es.ejemplo.org/files/distribucion-ejemplo/download"/>
+						<dct:license rdf:resource="http://publications.europa.eu/resource/authority/licence/CC_BY_4_0"/>
+						
+						<dct:title xml:lang="es">Distribución de ejemplo2</dct:title>
+						<dct:description xml:lang="es">Distribución de ejemplo2</dct:description>
+						<dct:format rdf:resource="http://publications.europa.eu/resource/authority/file-type/JSON"/>
+						<dcat:mediaType rdf:resource="https://www.iana.org/assignments/media-types/application/json"/>
+						<dcat:byteSize rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">436</dcat:byteSize>
+						<dct:issued rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2020-02-22T14:11:38.433866Z</dct:issued>
+						<dct:modified rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2022-08-10T07:59:20.858201Z</dct:modified>
+						<dcatap:availability rdf:resource="http://publications.europa.eu/resource/authority/planned-availability/STABLE"/>
+					</dcat:Distribution>
+				</dcat:distribution>
+			</dcat:Dataset>
+		</dcat:dataset>
+		
+		<dcat:service>
+			<dcat:DataService rdf:about="http://dcat-ap-es.ejemplo.org/dataservice/dataservice-ejemplo-1">
+				<dcatap:applicableLegislation rdf:resource="http://data.europa.eu/eli/reg_impl/2023/138/oj"/>
+				<dcatap:hvdCategory rdf:resource="http://data.europa.eu/bna/c_be47b010"/>
+				<dct:title xml:lang="es">Servicio de datos vía API</dct:title>
+				<dct:title xml:lang="en">Data service via API</dct:title>
+				<dcat:endpointURL rdf:resource="https://dcat-ap-es.ejemplo.org/api/v2/"/>
+				<dcat:endpointDescription rdf:resource="https://dcat-ap-es.ejemplo.org/openAPI/index.html"/>
+				<foaf:page rdf:resource="https://dcat-ap-es.ejemplo.org/api/sla.html"/>
+				<dct:license rdf:resource="http://www.milicenciaparticular.com"/>
+				<dcat:contactPoint rdf:resource="http://dcat-ap-es.ejemplo.org/contact"/>
+				<dcat:servesDataset rdf:resource="http://dcat-ap-es.ejemplo.org/dataset/dataset-HVD-ejemplo2"/>
+				
+				<dct:description xml:lang="es">Servicio de datos vía API que permite el acceso a datos en tiempo real</dct:description>
+				<dct:publisher rdf:resource="http://datos.gob.es/recurso/sector-publico/org/Organismo/E0DAT0001"/>
+				<dcat:theme rdf:resource="http://datos.gob.es/kos/sector-publico/sector/medio-ambiente"/>
+				<dcat:keyword xml:lang="es">Alto Valor</dcat:keyword>
+			</dcat:DataService>
+		</dcat:service>
+	</dcat:Catalog>
+	
+	<!-- Definición única de la licencia particular pero asimilable a CC_BY_4_0 -->
+	<dct:LicenseDocument rdf:about="http://www.milicenciaparticular.com">
+		<skos:exactMatch rdf:resource="http://publications.europa.eu/resource/authority/licence/CC_BY_4_0"/>
+		<dct:type rdf:resource="http://purl.org/adms/licencetype/Attribution"/>
+	</dct:LicenseDocument>
+	
+	<!-- Definición única del punto de contacto -->
+	<vcard:Organization rdf:about="http://dcat-ap-es.ejemplo.org/contact">
+		<vcard:organization-name xml:lang="es">Organismo</vcard:organization-name>
+		<vcard:fn xml:lang="es">Oficina del dato</vcard:fn>
+		<vcard:hasURL rdf:resource="http://dcat-ap-es.ejemplo.org/"/>
+		<vcard:hasUID rdf:resource="http://datos.gob.es/recurso/sector-publico/org/Organismo/E0DAT0001"/>
+		<vcard:hasEmail rdf:resource="mailto:info-contacto@dcat-ap-es.ejemplo.org"/>
+		<vcard:hasTelephone rdf:resource="tel:.+3491222222"/>
+	</vcard:Organization>
+	
+</rdf:RDF>
