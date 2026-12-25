@@ -20,8 +20,10 @@ import subprocess
 import configparser
 from pathlib import Path
 from datetime import datetime
-from rdflib import Graph
+from rdflib import Graph, Literal, Namespace
 from pyshacl import validate
+
+SH = Namespace("http://www.w3.org/ns/shacl#")
 
 # Color codes
 RED = '\033[0;31m'
@@ -194,6 +196,40 @@ class Validator:
             self.log_error("Error al generar informe modelo-SHACL")
             return False
     
+    def _parse_validation_report(self, report_graph):
+        """Extract structured status from a SHACL ValidationReport RDF graph.
+
+        Returns:
+            tuple: (has_report, conforms, violations_count, results_count)
+        """
+        conforms_values = list(report_graph.objects(None, SH.conforms))
+        if not conforms_values:
+            return False, False, 0, 0
+
+        conforms = all(
+            isinstance(val, Literal) and val.toPython() is True
+            for val in conforms_values
+        )
+        results = set(report_graph.objects(None, SH.result))
+        violations_count = 0
+        for result in results:
+            severities = list(report_graph.objects(result, SH.resultSeverity))
+            if not severities or SH.Violation in severities:
+                violations_count += 1
+
+        return True, conforms, violations_count, len(results)
+
+    def _parse_validation_report_file(self, report_file):
+        """Parse a Turtle SHACL ValidationReport file and extract status."""
+        if not os.path.isfile(report_file):
+            return False, False, 0, 0
+        try:
+            report_graph = Graph()
+            report_graph.parse(report_file, format='turtle')
+            return self._parse_validation_report(report_graph)
+        except Exception:
+            return False, False, 0, 0
+
     def phase_2_semantic(self):
         """Fase 2: Validación semántica (ejemplos RDF contra SHACL) - fusiona shapes en un grafo."""
         self.phase_2_executed = True
@@ -218,9 +254,10 @@ class Validator:
                 continue
             
             test_name = config.get(section, 'name', fallback=section)
-            test_file = config.get(section, 'file', fallback='')
+            test_file = config.get(section, 'file', fallback='').strip()
             test_shapes = config.get(section, 'shapes', fallback='')
-            test_expect = config.get(section, 'expect', fallback='conformant')
+            test_expect = config.get(section, 'expect', fallback='conformant').strip()
+            report_file = os.path.join(self.report_dir, f'{section}-report.ttl')
             
             self.log_info(f"Prueba {test_num}: {test_name} (esperado: {test_expect})")
             
@@ -228,9 +265,10 @@ class Validator:
             data_file = os.path.join(self.examples_dir, 'ttl', test_file)
             self.log_info(f"Archivo de datos: {data_file}")
             
-            if not os.path.exists(data_file):
+            if not test_file or not os.path.isfile(data_file):
                 self.log_error(f"Archivo de datos no encontrado: {data_file}")
                 self.shacl_errors += 1
+                Graph().serialize(destination=report_file, format='turtle')
                 test_num += 1
                 continue
             
@@ -252,7 +290,6 @@ class Validator:
                         print(f"  ... ({len(error_lines) - 10} líneas de error adicionales)")
                 
                 # Create empty report for this failed test
-                report_file = os.path.join(self.report_dir, f'{section}-report.ttl')
                 Graph().serialize(destination=report_file, format='turtle')
                 
                 test_num += 1
@@ -261,13 +298,33 @@ class Validator:
                 self.log_success(f"✓ Sintaxis válida")
             
             # Merge all SHACL shapes into a single graph (in memory, no temp file)
+            shape_names = [s.strip() for s in test_shapes.split(',') if s.strip()]
+            if not shape_names:
+                self.log_error(f"No se definieron archivos de formas SHACL para {test_name}")
+                self.shacl_errors += 1
+                Graph().serialize(destination=report_file, format='turtle')
+                test_num += 1
+                continue
+            
             shapes_graph = Graph()
-            for shape in test_shapes.split(','):
-                shape = shape.strip()
-                if shape:
-                    shape_path = os.path.join(self.shacl_dir, '1.0.0', shape)
-                    if os.path.exists(shape_path):
-                        shapes_graph.parse(shape_path, format='turtle')
+            shape_load_failed = False
+            for shape in shape_names:
+                shape_path = os.path.join(self.shacl_dir, '1.0.0', shape)
+                if not os.path.isfile(shape_path):
+                    self.log_error(f"Archivo de formas SHACL no encontrado: {shape_path}")
+                    shape_load_failed = True
+                    continue
+                try:
+                    shapes_graph.parse(shape_path, format='turtle')
+                except Exception as e:
+                    self.log_error(f"Error al parsear forma SHACL {shape_path}: {str(e)}")
+                    shape_load_failed = True
+            
+            if shape_load_failed:
+                self.shacl_errors += 1
+                Graph().serialize(destination=report_file, format='turtle')
+                test_num += 1
+                continue
             
             # Parse data graph
             data_graph = Graph()
@@ -279,18 +336,15 @@ class Validator:
                 self.shacl_errors += 1
                 
                 # Create empty report for this failed test
-                report_file = os.path.join(self.report_dir, f'{section}-report.ttl')
                 Graph().serialize(destination=report_file, format='turtle')
                 
                 test_num += 1
                 continue
             
             # Run validation using pyshacl Python API
-            report_file = os.path.join(self.report_dir, f'{section}-report.ttl')
-            
             try:
                 # Validate and get results
-                conforms, report_graph, results_text = validate(
+                conforms, report_graph, _ = validate(
                     data_graph,
                     shacl_graph=shapes_graph,
                     inference='rdfs',
@@ -302,69 +356,47 @@ class Validator:
                 # Write TTL report from report_graph
                 report_graph.serialize(destination=report_file, format='turtle')
                 
-                # Also keep text report for parsing
-                stdout = results_text
-                stderr = ''
-                exit_code = 0 if conforms else 1
-                
             except Exception as e:
                 self.log_error(f"Error en validación: {str(e)}")
-                # Write empty graph on error
+                # Write empty graph on error and fail this test case explicitly
                 Graph().serialize(destination=report_file, format='turtle')
-                stdout = ''
-                stderr = str(e)
-                exit_code = 1
+                self.shacl_errors += 1
+                test_num += 1
+                continue
             
-            # Parse results from text report
-            conforms_result = 'unknown'
-            violations_count = 0
-            warnings_count = 0
-            
-            if stdout:
-                # Check conformance status
-                if 'Conforms: True' in stdout:
-                    conforms_result = 'true'
-                elif 'Conforms: False' in stdout:
-                    conforms_result = 'false'
-                
-                # Count violations and warnings from result types
-                violations_count = stdout.count('Constraint Violation')
-                warnings_count = stdout.count('Validation Result') - stdout.count('Details:')
-            
-            # Check if report has any results (violations OR warnings)
-            has_any_results = False
-            try:
-                # Parse the TTL report to check for sh:result
-                report_graph_check = Graph()
-                report_graph_check.parse(report_file, format='turtle')
-                # Check if there are any sh:result triples
-                from rdflib import Namespace
-                SH = Namespace("http://www.w3.org/ns/shacl#")
-                has_any_results = len(list(report_graph_check.subject_objects(SH.result))) > 0
-            except:
-                pass
+            # Inspect the RDF validation report directly instead of text scraping
+            has_report, report_conforms, violations_count, results_count = (
+                self._parse_validation_report(report_graph)
+            )
+            effective_conforms = bool(conforms) and has_report and report_conforms
             
             # Check result
-            test_pass = False
             if test_expect == 'conformant':
-                # For 'conformant' examples (Full): require conforms=true AND no results (no violations, no warnings)
-                if conforms_result == 'true' and not has_any_results:
-                    test_pass = True
+                # For 'conformant' examples (Full): require conforms=True AND no results (no violations, no warnings)
+                if effective_conforms and results_count == 0:
                     self.log_success(f"✓ {test_name} es totalmente conforme")
-                elif conforms_result == 'true' and has_any_results:
+                elif effective_conforms and results_count > 0:
                     self.log_error(f"✗ {test_name} tiene avisos (warnings) - debe ser totalmente conforme sin avisos")
                     self.shacl_errors += 1
                 else:
-                    self.log_error(f"✗ {test_name} tiene {violations_count} violación(es)")
+                    if violations_count > 0:
+                        self.log_error(f"✗ {test_name} tiene {violations_count} violación(es)")
+                    else:
+                        self.log_error(f"✗ {test_name} no es conforme")
                     self.shacl_errors += 1
             elif test_expect == 'warnings':
-                # For 'warnings' examples (Minimal): allow warnings, but no violations
-                if conforms_result == 'true' or violations_count == 0:
-                    test_pass = True
+                # For 'warnings' examples (Minimal): allow warnings, but require valid conforming report with no violations
+                if effective_conforms and violations_count == 0:
                     self.log_success(f"✓ {test_name} es conforme (avisos permitidos)")
                 else:
-                    self.log_error(f"✗ {test_name} tiene {violations_count} violación(es)")
+                    if violations_count > 0:
+                        self.log_error(f"✗ {test_name} tiene {violations_count} violación(es)")
+                    else:
+                        self.log_error(f"✗ {test_name} no es conforme")
                     self.shacl_errors += 1
+            else:
+                self.log_error(f"✗ Valor de 'expect' no reconocido para {test_name}: {test_expect}")
+                self.shacl_errors += 1
             
             test_num += 1
         
@@ -436,28 +468,24 @@ El proceso de validación de DCAT-AP-ES consta de tres fases complementarias:
                 if section in config_sections:
                     continue
                 test_name = config.get(section, 'name', fallback=section)
-                test_expect = config.get(section, 'expect', fallback='conformant')
+                test_expect = config.get(section, 'expect', fallback='conformant').strip()
                 report_file = os.path.join(self.report_dir, f'{section}-report.ttl')
                 
-                if os.path.exists(report_file):
-                    with open(report_file, 'r', encoding='utf-8') as f:
-                        content = f.read()
-                        conforms = 'true' in content and 'sh:conforms true' in content
-                        violations = content.count('sh:resultSeverity sh:Violation')
-                        has_results = content.count('sh:result [')
-                else:
-                    conforms = False
-                    violations = 0
-                    has_results = 0
-                
-                expect_label = "Conformidad completa" if test_expect == "conformant" else "Avisos permitidos"
+                has_report, conforms, violations, results_count = (
+                    self._parse_validation_report_file(report_file)
+                )
                 
                 if test_expect == 'conformant':
-                    # For Full examples: must be conforms=true AND no results (no warnings, no violations)
-                    status = "✅ CORRECTO" if (conforms and has_results == 0) else "❌ ERROR"
-                else:  # warnings
-                    # For Minimal examples: allow warnings, but no violations
-                    status = "✅ CORRECTO" if (conforms or violations == 0) else "❌ ERROR"
+                    expect_label = "Conformidad completa"
+                    # For Full examples: must have a valid report with conforms=true AND no results
+                    status = "✅ CORRECTO" if (has_report and conforms and results_count == 0) else "❌ ERROR"
+                elif test_expect == 'warnings':
+                    expect_label = "Avisos permitidos"
+                    # For Minimal examples: must have a valid conforming report with no violations
+                    status = "✅ CORRECTO" if (has_report and conforms and violations == 0) else "❌ ERROR"
+                else:
+                    expect_label = f"Desconocido ({test_expect})"
+                    status = "❌ ERROR"
                 
                 summary_content += f"| {test_name} | {expect_label} | {status} |\n"
             
